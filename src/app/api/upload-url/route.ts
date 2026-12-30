@@ -10,6 +10,10 @@ import { s3, S3_BUCKET, S3_KEY_PREFIX, S3_PUBLIC_BASE } from "@/lib/s3";
 
 export const runtime = "nodejs";
 
+// What the form sends (WarrantyForm.tsx, handleSubmit). Both become part of the storage path.
+const SUBMISSION_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const SLOTS = ["invoice", "serial", "full", "closeup", "extra"];
+
 export async function POST(request: Request) {
   const { submissionId, slot, filename, contentType } = await request.json();
 
@@ -18,6 +22,10 @@ export async function POST(request: Request) {
       { error: "submissionId, slot, filename and contentType required" },
       { status: 400 },
     );
+  }
+
+  if (!SUBMISSION_ID.test(String(submissionId)) || !SLOTS.includes(slot)) {
+    return Response.json({ error: "Invalid submissionId or slot" }, { status: 400 });
   }
 
   const ip = getClientIp(request.headers);
@@ -36,7 +44,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const ext = filename.split(".").pop() ?? "";
+  const ext = String(filename).split(".").pop()!.replace(/[^a-z0-9]/gi, "").slice(0, 10);
   const key = `${S3_KEY_PREFIX}/${submissionId}/${slot}.${ext}`;
 
   const command = new PutObjectCommand({

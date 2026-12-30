@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Pictures come from public/ only. Without this the picture service follows redirects of our
+  // own pages to other sites.
+  images: { maximumRedirects: 0 },
   async redirects() {
     return [
       {
