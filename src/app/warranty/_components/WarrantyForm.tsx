@@ -1166,6 +1166,8 @@ function SuccessModal({
                     className="btn-send mt-6"
                     onClick={() => {
                         if (submissionId) {
+                            // A full page load on purpose: it leaves the form and its files behind.
+                            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
                             window.location.href = `/warranty/${encodeURIComponent(submissionId)}`;
                             return;
                         }
